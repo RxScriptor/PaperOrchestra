@@ -37,3 +37,7 @@
 - Reference memory carried over: build_pdf.py table-fix + parameterize commit on fork branch (unchanged); s2_search.py bug fixes are net-new and should be considered for upstream PR alongside the existing `feature/parameterize-branding`.
 - Next: (a) commit the 2 skills/ bugfixes (s2_search 504+exceptions, bibtex_format encoding) — possibly amend onto the existing fork branch or open a new PR; (b) decide whether to make `bibtex_key` stable across re-runs (honor existing `bibtex_key` in pool instead of always recomputing — would have prevented this session's tex sed-replace) and `--check-key` argparse fix (currently requires `--query`); (c) deeper: write a tiny "pool fix-up" CLI that wraps reverify_failed.py logic for general use.
 
+## 2026-05-06 — Step 3 live S2 + Step 6 PDF rebuild + fork PR #1
+- Changes: 2 commits on local main (fix + docs); fix-only branch `fix/s2-search-resilience` cherry-picked from origin/main d5dce67 and pushed to fork → PR #1 opened against fork's main (https://github.com/RxScriptor/PaperOrchestra/pull/1). Tracked tree clean; 5 untracked dirs all gitignored (.agents/, .claude/, .cursor/, .windsurf/, runs/).
+- Next: TBD
+
