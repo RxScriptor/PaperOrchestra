@@ -22,3 +22,18 @@
 - Changes: 6 untracked dirs/files (.agents/, .claude/, .cursor/, .windsurf/, STATE.md, runs/) — no modifications
 - Next: TBD
 
+## 2026-05-06 — Step 3 live S2 full recovery + Step 6 PDF rebuild
+- **Verified**: Step 6 PDF was already complete from 2026-05-02 — `final/paper.pdf` (11pp, 587KB), 3-pass pdflatex+bibtex clean, `_compile.done` sentinel. No rework needed.
+- **Step 3 live S2 full pass with API key**:
+  - 17 candidates (2 smoke + 15 phase2 `s2_no_response`) re-verified with `SEMANTIC_SCHOLAR_API_KEY` set (session-only env var, no persistent storage).
+  - Result: 2 smoke replaced (Big Bird → 044e13d7…, Performers → 3fbf6339…), 4 discards recovered (Efficient Transformers Survey, Routing Transformers, Adaptive Axis Attentions, BERT-LSH), 5 duplicates correctly detected, 6 rejected (1 cutoff post-2025, 5 levenshtein < 70 — "Author et al. Year Title" candidates whose top S2 hit was unrelated even after prefix cleaning), 0 still failing.
+  - Pool: **34 → 38 papers, 100% real S2 paperIds** (previously 31 real + 3 smoke fallback).
+- **Bug fixes (canonical sources, will commit)**:
+  - `skills/literature-review-agent/scripts/s2_search.py`: added 504 to retryable HTTP codes (was 500/502/503 only — fall-through fatal-exited on Gateway Timeout); added retry+bail handler for `URLError`/`TimeoutError`/`ConnectionError`/`json.JSONDecodeError` (root cause of the truncated `line 199` tracebacks in `_validation_live_s2.json`).
+  - `skills/literature-review-agent/scripts/bibtex_format.py`: 2× `open()` calls now explicit `encoding="utf-8"` (Windows cp949 default crashed on Slavic author names like "Tomás Kociský").
+- **Stale citation key fixup**: smoke-replacement metadata changed 2 bibtex_keys (`choromanski2021rethinking` → `choromanski2020rethinking`, `kocisky2018narrativeqa` → `kocisk2017narrativeqa` — the "y" drop is bibtex_format.py's ASCII-only normalize stripping `ý`). Updated 21 cite occurrences across drafts/intro_relwork.tex (4), drafts/paper.tex (9), final/paper.tex (8). Synced new refs.bib → final/refs.bib.
+- **PDF rebuild**: 3-pass pdflatex+bibtex from final/paper.tex → **final/paper.pdf 11pp, 589KB**, 0 unresolved citations after pass 3, 15 entries cited from 38 in bib. Backups: `final/paper.before_reverify.pdf`, `final/refs.before_reverify.bib`, `citation_pool.before_reverify.json`, `refs.before_reverify.bib`.
+- **Workdir artifact** (untracked, lives in `runs/po-minimal-2026-05-02/`): `reverify_failed.py` driver for re-checking failed/smoke S2 entries — keep as reference; not promoted to a checked-in script since the proper path is to fold the retry logic into the literature-review-agent host loop instead.
+- Reference memory carried over: build_pdf.py table-fix + parameterize commit on fork branch (unchanged); s2_search.py bug fixes are net-new and should be considered for upstream PR alongside the existing `feature/parameterize-branding`.
+- Next: (a) commit the 2 skills/ bugfixes (s2_search 504+exceptions, bibtex_format encoding) — possibly amend onto the existing fork branch or open a new PR; (b) decide whether to make `bibtex_key` stable across re-runs (honor existing `bibtex_key` in pool instead of always recomputing — would have prevented this session's tex sed-replace) and `--check-key` argparse fix (currently requires `--query`); (c) deeper: write a tiny "pool fix-up" CLI that wraps reverify_failed.py logic for general use.
+
