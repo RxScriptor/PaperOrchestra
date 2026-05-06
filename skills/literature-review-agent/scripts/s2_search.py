@@ -97,7 +97,7 @@ def search(query: str, limit: int, fields: str, retries: int = 3) -> dict:
             if exc.code == 404:
                 # not found — return an empty result set (caller handles this)
                 return {"total": 0, "data": []}
-            if exc.code in (500, 502, 503):
+            if exc.code in (500, 502, 503, 504):
                 if attempt < retries:
                     print(
                         f"WARN: S2 server error ({exc.code}). Sleeping 30s before "
@@ -115,8 +115,31 @@ def search(query: str, limit: int, fields: str, retries: int = 3) -> dict:
             print(f"ERROR: S2 HTTP {exc.code}: {body}", file=sys.stderr)
             sys.exit(1)
         except urllib.error.URLError as exc:
+            if attempt < retries:
+                print(
+                    f"WARN: S2 network error ({exc.reason!r}). Sleeping 10s before "
+                    f"retry {attempt + 1}/{retries}.",
+                    file=sys.stderr,
+                )
+                time.sleep(10)
+                continue
             print(f"ERROR: Network error reaching Semantic Scholar: {exc.reason}",
                   file=sys.stderr)
+            sys.exit(1)
+        except (TimeoutError, ConnectionError, json.JSONDecodeError) as exc:
+            if attempt < retries:
+                print(
+                    f"WARN: S2 transport/decode error ({type(exc).__name__}: {exc}). "
+                    f"Sleeping 10s before retry {attempt + 1}/{retries}.",
+                    file=sys.stderr,
+                )
+                time.sleep(10)
+                continue
+            print(
+                f"ERROR: S2 transport/decode error after {retries} attempts: "
+                f"{type(exc).__name__}: {exc}",
+                file=sys.stderr,
+            )
             sys.exit(1)
 
     # should never reach here
