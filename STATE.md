@@ -1,3 +1,10 @@
+---
+status: infrastructure
+phase: "Step 3 live S2 full recovery + Step 6 PDF rebuild"
+next: "(a) commit the 2 skills/ bugfixes (s2_search 504+exceptions, bibtex_format encoding) — possi..."
+updated: 2026-05-06
+---
+
 # PaperOrchestra — Session Log
 
 ## 2026-04-28 — PaperOrchestra install + gstack 1.15 + browser
